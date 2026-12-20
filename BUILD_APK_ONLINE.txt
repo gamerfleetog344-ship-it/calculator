@@ -1,0 +1,16 @@
+PRATAP SUTHAR - BUILD APK ONLINE (NO ANDROID STUDIO NEEDED)
+
+This project is prepared with a GitHub Actions workflow that builds the APK on a GitHub-hosted Android build runner.
+
+1. Create a GitHub repository and upload the CONTENTS of this folder (the app, build.gradle, settings.gradle, gradle.properties, and .github folder).
+2. Open the repository's Actions tab.
+3. Select "Build Android APK" and click "Run workflow" (or push to the main branch).
+4. Wait for the workflow to finish successfully.
+5. Open the completed workflow run, scroll to Artifacts, and download "PRATAP-SUTHAR-debug-apk".
+6. Extract the downloaded artifact. The installable file is app-debug.apk.
+7. Transfer app-debug.apk to your Android phone and install it. If Android blocks installation, allow "Install unknown apps" for the app you used to open the APK.
+
+Build configuration: applicationId com.pratapsuthar.measurement, version 1.0, min Android 10 (API 29).
+
+IMPORTANT:
+A compiled APK could not be produced in this runtime because it has no Android SDK, Android build-tools, or Gradle installation. This ZIP contains the original Android project plus an automated cloud-build workflow; it is not itself an APK.

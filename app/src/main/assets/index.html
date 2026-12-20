@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#164e63"><title>Measurement & Cost Calculator</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#18313b;background:#f2f6f8}*{box-sizing:border-box}body{margin:0;padding:14px 12px 32px;max-width:680px;margin:auto}.head{background:#164e63;color:white;padding:20px;border-radius:18px;margin-bottom:14px}.head h1{font-size:22px;margin:0 0 6px}.head p{margin:0;font-size:14px;opacity:.9}.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #15374612}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:12px}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}input{width:100%;font-size:18px;padding:12px;border:1px solid #cbd8df;border-radius:10px;background:#fff;color:#16343f}input:focus{outline:2px solid #61a9bd;border-color:transparent}.hint{font-size:12px;color:#657985;margin-top:5px}.btn{border:0;border-radius:11px;padding:13px 15px;font-size:16px;font-weight:700;cursor:pointer}.primary{background:#164e63;color:#fff;width:100%}.secondary{background:#e4f0f4;color:#164e63}.danger{background:#fff0ef;color:#a32c25;padding:8px 11px;font-size:13px}.result{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#edf6f8;padding:13px;border-radius:12px}.metric small{display:block;color:#5a7580;font-size:12px}.metric strong{display:block;font-size:22px;margin-top:4px;overflow-wrap:anywhere}.entries{display:flex;flex-direction:column;gap:9px}.entry{border:1px solid #dce7eb;border-radius:12px;padding:12px}.entrytop{display:flex;justify-content:space-between;gap:10px;align-items:center}.entrytitle{font-weight:700}.entrydata{font-size:13px;color:#506a75;line-height:1.6;margin-top:7px}.total{background:#164e63;color:white;border-radius:14px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center}.total span{font-size:14px}.total strong{font-size:25px}.foot{font-size:12px;color:#667b84;text-align:center;margin:16px 0}.empty{text-align:center;color:#7a8e96;padding:15px}
+</style></head><body>
+<div style="text-align:center;background:#ffffff;color:#164e63;font-size:24px;font-weight:800;letter-spacing:2px;padding:12px 8px;border-radius:12px;margin:0 0 12px">PRATAP SUTHAR</div>
+<header class="head"><h1>Measurement & Cost Calculator</h1><p>फीट + इंच से वर्ग फुट और कुल लागत निकालें</p></header>
+<section class="card">
+<div class="row"><div class="field"><label for="length">लंबाई (Feet.Inch)</label><input id="length" inputmode="decimal" placeholder="जैसे 5.10" value="5.5"><div class="hint">5.5 = 5 फीट 5 इंच</div></div><div class="field"><label for="width">चौड़ाई (Feet.Inch)</label><input id="width" inputmode="decimal" placeholder="जैसे 4.8" value="4.0"><div class="hint">4.8 = 4 फीट 8 इंच</div></div></div>
+<div class="row"><div class="field"><label for="minusLength">Minus लंबाई (Feet.Inch)</label><input id="minusLength" inputmode="decimal" placeholder="कटौती लंबाई"></div><div class="field"><label for="minusWidth">Minus चौड़ाई (Feet.Inch)</label><input id="minusWidth" inputmode="decimal" placeholder="कटौती चौड़ाई"></div></div>
+<div class="hint" style="margin:-4px 0 12px">कटौती की नाप वैकल्पिक है। भरने पर उसका क्षेत्रफल और राशि उसी रेट से घटेगी।</div>
+<div class="row"><div class="field"><label for="rate">रेट (₹ प्रति वर्ग फुट)</label><input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="रेट दर्ज करें"></div><div class="field"><label for="remark">Remark / टिप्पणी</label><input id="remark" type="text" placeholder="जैसे: फ्रंट साइड"></div></div>
+<div class="field"><label for="mobile">WhatsApp मोबाइल नंबर (एक बार सेव करें)</label><input id="mobile" type="tel" inputmode="tel" placeholder="जैसे 919876543210"><div class="hint">देश कोड सहित नंबर एक बार दर्ज करें। यह इसी फोन में सेव रहेगा और अगली एंट्री में अपने आप उपयोग होगा। WhatsApp में केवल Send दबाना होगा।</div></div>
+<div class="result"><div class="metric"><small>कटौती के बाद नेट क्षेत्रफल (Sq. Ft.)</small><strong id="area">20.00</strong></div><div class="metric"><small>कटौती के बाद लागत</small><strong id="cost">₹0.00</strong></div></div>
+<div style="margin-top:12px"><button class="btn primary" id="add">+ नाप को सूची में जोड़ें</button></div>
+<div class="hint" id="editHint" style="display:none;margin-top:8px">आप पुरानी एंट्री एडिट कर रहे हैं। सेव करने पर वही एंट्री अपडेट होगी।</div>
+</section>
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="font-size:18px;margin:0">नाप की सूची</h2><button class="btn danger" id="clear">सभी हटाएँ</button></div><div class="row" style="margin:10px 0">
+<button class="btn secondary" id="excel">📊 Excel Export</button>
+<button class="btn secondary" id="importBtn">📥 Excel Import</button>
+</div>
+<input id="importFile" type="file" accept=".xls,.html,.htm,.csv" style="display:none">
+<div class="hint">Import में इसी ऐप से Export की गई Excel (.xls) या CSV फाइल चुनें।</div><div id="entries" class="entries"><div class="empty">अभी कोई नाप नहीं जोड़ी गई है</div></div><div class="total"><span>कुल लागत (Grand Total)</span><strong id="grand">₹0.00</strong></div><div class="hint" style="margin-top:10px">नेट लागत = (कुल क्षेत्रफल − Minus क्षेत्रफल) × वही रेट।</div></section>
+<p class="foot">यह कैलकुलेटर आपके मोबाइल ब्राउज़र में चलता है।</p>
+<script>
+const $=id=>document.getElementById(id);let items=JSON.parse(localStorage.getItem('ps_items')||'[]');let editingIndex=-1;const savedMobile=localStorage.getItem('ps_mobile')||'';$('mobile').value=savedMobile;function persist(){localStorage.setItem('ps_items',JSON.stringify(items));}
+function parseMeasure(raw){let s=String(raw??'').trim();if(!s)return NaN;let parts=s.split('.');if(parts.length>2)return NaN;let ft=Number(parts[0]);let inch=parts.length===2?(parts[1]===''?0:Number(parts[1])):0;if(!Number.isFinite(ft)||!Number.isFinite(inch)||ft<0||inch<0||inch>11||!Number.isInteger(inch))return NaN;return ft*12+inch;}
+function money(n){return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function calc(){let l=parseMeasure($('length').value),w=parseMeasure($('width').value),ml=$('minusLength').value.trim()===''?0:parseMeasure($('minusLength').value),mw=$('minusWidth').value.trim()===''?0:parseMeasure($('minusWidth').value),r=Number($('rate').value);let a=Number.isFinite(l)&&Number.isFinite(w)?l*w/144:NaN,ma=Number.isFinite(ml)&&Number.isFinite(mw)?ml*mw/144:NaN,net=a-ma;$('area').textContent=Number.isFinite(net)?net.toFixed(2):'--';$('cost').textContent=Number.isFinite(net)&&$('rate').value!==''&&r>=0?money(net*r):'--';return {l,w,ml,mw,r,a,ma,net};}
+['length','width','minusLength','minusWidth','rate'].forEach(id=>$(id).addEventListener('input',calc));$('mobile').addEventListener('change',()=>{const n=whatsappNumber($('mobile').value);if($('mobile').value.trim()&& (n.length<10||n.length>15)){alert('कृपया देश कोड सहित सही मोबाइल नंबर दर्ज करें।');return;}localStorage.setItem('ps_mobile',$('mobile').value.trim());});$('mobile').addEventListener('blur',()=>localStorage.setItem('ps_mobile',$('mobile').value.trim()));
+function resetForm(){['length','width','minusLength','minusWidth','rate','remark'].forEach(id=>$(id).value='');$('mobile').value=localStorage.getItem('ps_mobile')||'';$('add').textContent='+ नाप को सूची में जोड़ें';$('editHint').style.display='none';editingIndex=-1;calc();}
+function whatsappNumber(raw){return String(raw||'').replace(/\D/g,'');}
+function makeMessage(x, serial){return `PRATAP SUTHAR - Measurement Entry
+Entry: ${serial}
+Length: ${x.length} ft.in
+Width: ${x.width} ft.in
+Gross Area: ${x.area.toFixed(2)} sq.ft
+Minus: ${x.minusLength} x ${x.minusWidth} ft.in
+Minus Area: ${x.minusArea.toFixed(2)} sq.ft
+Net Area: ${x.netArea.toFixed(2)} sq.ft
+Rate: Rs. ${x.rate.toFixed(2)}/sq.ft
+Remark: ${x.remark||'-'}
+Net Cost: Rs. ${x.cost.toFixed(2)}`;}
+$('add').addEventListener('click',()=>{
+ let d=calc();
+ if(!Number.isFinite(d.l)||!Number.isFinite(d.w)||!Number.isFinite(d.a)||!Number.isFinite(d.ml)||!Number.isFinite(d.mw)||!Number.isFinite(d.ma)||d.ma>d.a||$('rate').value===''||!Number.isFinite(d.r)||d.r<0){
+  alert('कृपया सही नाप, कटौती और रेट दर्ज करें। कटौती कुल नाप से अधिक नहीं हो सकती। इंच 0 से 11 तक होना चाहिए।');return;
+ }
+ const mobile=$('mobile').value.trim(), digits=whatsappNumber(mobile);
+ if(mobile && (digits.length<10 || digits.length>15)){alert('कृपया सही मोबाइल नंबर देश कोड सहित दर्ज करें।');return;}
+ const x={length:$('length').value.trim(),width:$('width').value.trim(),minusLength:$('minusLength').value.trim()||'0.0',minusWidth:$('minusWidth').value.trim()||'0.0',area:d.a,minusArea:d.ma,netArea:d.net,rate:d.r,remark:$('remark').value.trim(),mobile,grossCost:d.a*d.r,minusCost:d.ma*d.r,cost:d.net*d.r};
+ if(editingIndex>=0){items[editingIndex]=x;persist();render();resetForm();alert('एंट्री अपडेट हो गई।');return;}
+ items.push(x);persist();render();
+ if(digits){const url='https://wa.me/'+digits+'?text='+encodeURIComponent(makeMessage(x,items.length));window.location.href=url;}
+ resetForm();
+});
+function editEntry(i){
+ const x=items[i];if(!x)return;editingIndex=i;
+ $('length').value=x.length;$('width').value=x.width;$('minusLength').value=x.minusLength;$('minusWidth').value=x.minusWidth;
+ $('rate').value=x.rate;$('remark').value=x.remark||'';$('mobile').value=x.mobile||'';
+ $('add').textContent='एंट्री अपडेट करें';$('editHint').style.display='block';calc();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function render(){
+ let root=$('entries');
+ if(!items.length){root.innerHTML='<div class="empty">अभी कोई नाप नहीं जोड़ी गई है</div>';}
+ else{
+  root.innerHTML='';
+  items.forEach((x,i)=>{
+   let div=document.createElement('div');div.className='entry';
+   div.innerHTML=`<div class="entrytop"><div class="entrytitle">नाप ${i+1}</div><div style="display:flex;gap:6px"><button class="btn secondary" data-edit="${i}">Edit</button><button class="btn danger" data-del="${i}">Delete</button></div></div><div class="entrydata">लंबाई: ${esc(x.length)} ft.in | चौड़ाई: ${esc(x.width)} ft.in<br>कुल क्षेत्रफल: ${x.area.toFixed(2)} sq.ft<br>Minus: ${esc(x.minusLength)} × ${esc(x.minusWidth)} ft.in = ${x.minusArea.toFixed(2)} sq.ft<br>नेट क्षेत्रफल: ${x.netArea.toFixed(2)} sq.ft | रेट: ${money(x.rate)}/sq.ft<br>Remark: ${esc(x.remark||'-')}<br>मोबाइल: ${esc(x.mobile||'-')}<br>कटौती राशि: −${money(x.minusCost)}<br><b>नेट लागत: ${money(x.cost)}</b></div>`;
+   root.appendChild(div);
+  });
+  root.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.del);if(confirm('क्या यह एंट्री हटानी है?')){items.splice(i,1);persist();if(editingIndex===i)resetForm();else if(editingIndex>i)editingIndex--;render();}}));
+  root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editEntry(Number(b.dataset.edit))));
+ }
+ $('grand').textContent=money(items.reduce((s,x)=>s+x.cost,0));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('clear').addEventListener('click',()=>{if(items.length&&confirm('क्या सभी नाप हटानी हैं?')){items=[];persist();resetForm();render();}});
+function excelRows(){
+ const total=items.reduce((s,x)=>s+x.cost,0);
+ let rows='<tr><th>क्रम संख्या</th><th>लंबाई (Feet.Inch)</th><th>चौड़ाई (Feet.Inch)</th><th>कुल क्षेत्रफल (Sq. Ft.)</th><th>Minus लंबाई</th><th>Minus चौड़ाई</th><th>Minus क्षेत्रफल (Sq. Ft.)</th><th>नेट क्षेत्रफल (Sq. Ft.)</th><th>रेट (₹/Sq. Ft.)</th><th>Remark</th><th>मोबाइल नंबर</th><th>कटौती राशि (₹)</th><th>नेट लागत (₹)</th></tr>';
+ items.forEach((x,i)=>{rows+=`<tr><td>${i+1}</td><td>${esc(x.length)}</td><td>${esc(x.width)}</td><td>${x.area.toFixed(2)}</td><td>${esc(x.minusLength)}</td><td>${esc(x.minusWidth)}</td><td>${x.minusArea.toFixed(2)}</td><td>${x.netArea.toFixed(2)}</td><td>${x.rate.toFixed(2)}</td><td>${esc(x.remark)}</td><td>${esc(x.mobile||'')}</td><td>${x.minusCost.toFixed(2)}</td><td>${x.cost.toFixed(2)}</td></tr>`;});
+ rows+=`<tr><td colspan="12"><b>Grand Total (Net)</b></td><td><b>${total.toFixed(2)}</b></td></tr>`;return rows;
+}
+$('excel').addEventListener('click',()=>{if(!items.length){alert('पहले सूची में नाप जोड़ें।');return;}const doc=`<html><head><meta charset="UTF-8"></head><body><table border="1">${excelRows()}</table></body></html>`;const blob=new Blob(['\ufeff'+doc],{type:'application/vnd.ms-excel;charset=utf-8'});if(window.AndroidBridge){const reader=new FileReader();reader.onload=()=>AndroidBridge.saveFile('Measurement_Cost_Report.xls',reader.result.split(',')[1]);reader.readAsDataURL(blob);}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Measurement_Cost_Report.xls';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const content=await file.text();let imported=[];
+  if(file.name.toLowerCase().endsWith('.csv')){
+   const lines=content.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
+   const parseLine=line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v='';}else v+=c;}out.push(v);return out;};
+   const headers=parseLine(lines[0]);const ix=k=>headers.findIndex(h=>h.trim().toLowerCase()===k.toLowerCase());
+   for(const line of lines.slice(1)){const a=parseLine(line);if(a.length<4)continue;imported.push(fromColumns({length:a[ix('लंबाई (Feet.Inch)')],width:a[ix('चौड़ाई (Feet.Inch)')],minusLength:a[ix('Minus लंबाई')],minusWidth:a[ix('Minus चौड़ाई')],rate:a[ix('रेट (₹/Sq. Ft.)')],remark:a[ix('Remark')],mobile:a[ix('मोबाइल नंबर')]}));}
+  }else{
+   const doc=new DOMParser().parseFromString(content,'text/html');const rows=[...doc.querySelectorAll('tr')];if(!rows.length)throw new Error('Excel table नहीं मिली।');
+   const headers=[...rows[0].querySelectorAll('th,td')].map(c=>c.textContent.trim().toLowerCase());
+   const idx=label=>headers.findIndex(h=>h===label.toLowerCase());
+   for(const row of rows.slice(1)){const c=[...row.querySelectorAll('td,th')].map(v=>v.textContent.trim());if(c.length<9||!c[1])continue;imported.push(fromColumns({length:c[1],width:c[2],minusLength:c[4],minusWidth:c[5],rate:c[8],remark:c[idx('Remark')],mobile:c[idx('मोबाइल नंबर')]}));}
+  }
+  imported=imported.filter(Boolean);if(!imported.length)throw new Error('कोई सही एंट्री नहीं मिली। इसी ऐप से Export की गई फाइल चुनें।');
+  if(confirm(`${imported.length} एंट्री मिली हैं। OK दबाने पर मौजूदा सूची में जोड़ दी जाएँगी।`)){items.push(...imported);persist();render();}
+ }catch(err){alert('Import नहीं हो पाया: '+err.message);}finally{$('importFile').value='';}
+});
+function fromColumns(v){
+ const l=parseMeasure(v.length),w=parseMeasure(v.width),ml=parseMeasure(v.minusLength||'0.0'),mw=parseMeasure(v.minusWidth||'0.0'),r=Number(v.rate);
+ if(![l,w,ml,mw,r].every(Number.isFinite)||l<0||w<0||ml<0||mw<0||r<0)return null;
+ const a=l*w/144,ma=ml*mw/144,net=a-ma;if(ma>a)return null;
+ return {length:String(v.length),width:String(v.width),minusLength:String(v.minusLength||'0.0'),minusWidth:String(v.minusWidth||'0.0'),area:a,minusArea:ma,netArea:net,rate:r,remark:String(v.remark||''),mobile:String(v.mobile||''),grossCost:a*r,minusCost:ma*r,cost:net*r};
+}
+calc();
+</script></body></html>
